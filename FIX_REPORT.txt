@@ -1,0 +1,34 @@
+UPI Bot Fix Report
+==================
+
+Fixed without removing any existing feature/function:
+
+1. safe_edit media-message bug
+   - Fixed Telegram error: "Bad Request: there is no text in the message to edit".
+   - If an admin action tries to edit a photo/video/document card, the bot now edits the caption instead of failing.
+
+2. safe_delete_message noisy log bug
+   - Already-deleted or expired Telegram messages are now ignored safely.
+   - This stops repeated Railway logs like: "message to delete not found".
+
+3. Broadcast blocked/deactivated user spam
+   - Telegram 403 blocked/deactivated users are now handled as normal failed sends.
+   - The broadcast continues and does not flood logs with thousands of repeated error lines.
+
+4. Broadcast flood-limit handling
+   - Added retry-after handling for Telegram rate-limit errors.
+   - The bot waits briefly and retries instead of immediately failing that user.
+
+5. Syntax/compile check
+   - Checked all Python files with py_compile successfully.
+
+Note:
+- 403 errors from users who blocked the bot or deleted accounts cannot be "fixed" by code because Telegram will not allow sending to them. The bot now handles them cleanly.
+
+2026-04-29 Additional stability fixes:
+- Added db_utils.py with SQLite WAL, busy timeout, integrity check, malformed DB quarantine/recovery helpers.
+- Updated core.py DB connections to use safe SQLite helper and auto-check DB health at startup.
+- Updated thread-local DB handling to reset bad connections after disk-image/malformed errors.
+- Updated anticheat/IP verification DB connection to use the same WAL-safe helper.
+- Updated /uploaddb importer: validates uploaded DB with integrity_check; if live DB is already malformed, it backs up live DB and replaces it with the uploaded healthy DB instead of failing during merge.
+- Existing functions/features were kept; this is a stability patch only.
